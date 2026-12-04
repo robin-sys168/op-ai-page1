@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅行社全能 OP 助手｜多語地接詢價 & 合約審閱器</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .config-bar input {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+
+    #apiKeyInput {
+      width: 210px;
+    }
+
+    #modelInput {
+      width: 175px;
+    }
+
+    .btn-sm {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-sm:hover {
+      background: #1e293b;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: #93c5fd;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--primary);
+    }
+
+    .tab-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    textarea {
+      width: 100%;
+      flex-grow: 1;
+      min-height: 280px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .action-bar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .output-box {
+      flex-grow: 1;
+      min-height: 280px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      overflow-y: auto;
+      max-height: 520px;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      color: var(--success);
+      min-height: 20px;
+    }
+
+    .status-error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>✈️ 旅行社全能 OP 數位助手</h1>
+    <div class="config-bar">
+      <input type="text" id="modelInput" value="gemini-3.5-flash-lite" title="模型名稱" placeholder="模型名稱" />
+      <input type="password" id="apiKeyInput" placeholder="貼上 Gemini API Key..." />
+      <button class="btn-sm" onclick="saveSettings()">儲存設定</button>
+    </div>
+  </header>
+
+  <!-- 功能模式切換 -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="selectMode('jp_inquiry', this)">
+      <span class="tab-title">🇯🇵 日文地接詢價信</span>
+      <span class="tab-desc">包車、飯店、餐廳、企業參訪商務敬語書信</span>
+    </button>
+    <button class="tab-btn" onclick="selectMode('en_inquiry', this)">
+      <span class="tab-title">🌐 英文地接詢價信</span>
+      <span class="tab-desc">國際報價、團體保留房、英文窗口正式聯繫</span>
+    </button>
+    <button class="tab-btn" onclick="selectMode('special_req', this)">
+      <span class="tab-title">🍱 特殊需求與餐食確認</span>
+      <span class="tab-desc">過敏原、素食禁忌、無障礙與大型巴士停靠確認</span>
+    </button>
+    <button class="tab-btn" onclick="selectMode('contract_review', this)">
+      <span class="tab-title">🔍 外文合約條款掃雷</span>
+      <span class="tab-desc">自動抓出取消費、違約金、司機超時費等風險</span>
+    </button>
+  </div>
+
+  <!-- 主工作區 -->
+  <div class="workspace">
+    <!-- 左側輸入區 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="inputTitle">輸入您的需求（可用中文大白話）</h2>
+        <button class="btn-sm" onclick="fillExample()">帶入範例</button>
+      </div>
+      <textarea id="userInput" placeholder="請輸入您的詢價細節，或貼上外文合約條款..."></textarea>
+      <div class="action-bar">
+        <button class="btn-primary" id="generateBtn" onclick="runGemini()">✨ 立即生成專業內容</button>
+      </div>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <!-- 右側輸出區 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>AI 處理結果</h2>
+        <button class="btn-sm" onclick="copyOutput()">📋 一鍵複製結果</button>
+      </div>
+      <div id="outputBox" class="output-box">結果將顯示於此處...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+  const MODES = {
+    jp_inquiry: {
+      title: "輸入日文地接詢價需求（中文即可）",
+      placeholder: "例如：請問日本巴士公司，早上8點從東京田端王子大飯店出發，前往茨城住友電工，下午5點返回東京。共22位貴賓，需要大型巴士，請報價並確認是否含過路費、停車費及司機餐宿。",
+      example: "幫我寫信給大阪的飯店團體預約部：\n1. 入住日期：2027/01/18 - 01/21（共3晚）\n2. 房型需求：單人房（Single）15間、雙床房（Twin）5間，皆需含早餐\n3. 團體性質：台灣政府機構考察團\n4. 額外確認：大型遊覽車是否可於飯店門口上下客？取消政策（Cancellation Policy）與訂金支付期限為何？",
+      systemPrompt: `你是一位擁有15年經驗的台灣資深日本線控團OP（旅遊營運專家），精通日本觀光產業商務禮儀與敬語。
+請根據使用者提供的中文需求，撰寫一封專業、禮貌且條理分明的「日文商務詢價信」。
+輸出格式要求：
+1. 【日文主旨】（簡潔明確，包含團體日期與需求類型）
+2. 【日文信件正文】（使用標準日本旅遊業商務敬語，將人數、日期、車型/房型、含稅與否、過路費/停車費、取消規定等關鍵條件條列化，避免產生誤解）
+3. 【中文對照摘要】（讓台灣 OP 確認信件內容無誤）
+4. 【OP 貼心提醒】（提醒該項日本採購常見的隱藏費用或注意事項，如日本巴士司機工時法規、住宿稅等）。`
+    },
+    en_inquiry: {
+      title: "輸入英文地接 / 國外窗口詢價需求",
+      placeholder: "例如：寫信給歐洲當地地接社，詢問10天德瑞考察團報價，共18人，需中文導遊、四星級市區飯店、含每日午晚餐...",
+      example: "寫信給國際會議場地或海外參訪單位聯繫窗口：\n我們是來自台灣的產業考察團（共 25 人），希望於上午 10:00 至 12:00 進行貴單位的技術交流與設施參觀。我們會自備專業隨團口譯人員，請問該時段是否方便接待？是否需要提前提供團員名單與護照資料？",
+      systemPrompt: `你是一位專精於國際客製化旅遊與公務參訪團的資深英語控團經理（Tour Operations Manager）。
+請根據使用者提供的中文需求，撰寫一封專業、精準且符合國際商務溝通慣例的「英文詢價/聯繫信」。
+輸出格式要求：
+1. 【Email Subject】（專業清晰的英文主旨）
+2. 【English Email Body】（語氣專業得體，關鍵數據與條件以 Bullet Points 清楚呈現，明確詢問報價有效期、稅金、小費與取消條款）
+3. 【中文對照翻譯】
+4. 【溝通重點提示】（點出跨國聯繫時需特別留意的確認細節）。`
+    },
+    special_req: {
+      title: "輸入特殊餐食、過敏原或現場特殊需求",
+      placeholder: "例如：團員中有2位全素（不能吃五辛、不能用鰹魚高湯）、1位對甲殼類嚴重過敏、1位行動不便需輪椅協助，請幫我轉成給日本餐廳與飯店的確認信...",
+      example: "請幫我整理給日本餐廳的最終餐食確認清單（距離出發還有7天）：\n- 總人數：24人（含領隊與司機）\n- 特殊需求1：1位純素食（Vegan，連柴魚高湯、蛋奶、五辛皆不可食用）\n- 特殊需求2：2位不吃牛肉，可改豬肉或雞肉\n- 特殊需求3：1位對蝦蟹嚴重過敏\n請生成「日文確認信」以及「現場領隊給餐廳看的日文對照小卡」。",
+      systemPrompt: `你是一位極度細心的國際領隊兼控團專家，深知海外餐食過敏與文化差異（特別是日本料理常含鰹魚/柴魚高湯導致素食者誤食）的風險。
+請將使用者的需求轉化為零歧義的專業確認文件。
+輸出格式要求：
+1. 【給供應商的正式確認信】（預設提供日文與英文雙語版本，明確標示過敏原與禁忌細節）
+2. 【現場隨身出示小卡】（簡潔大字版的外文說明，方便領隊在餐廳現場直接拿給服務人員核對，避免語言溝通誤差）。`
+    },
+    contract_review: {
+      title: "貼上外文合約、報價單條款或取消政策",
+      placeholder: "請直接複製貼上英文或日文的合約條款、Cancellation Policy、Payment Terms...",
+      example: "Cancellation Policy:\n- 30 to 15 days prior to arrival: 30% of total estimated charges.\n- 14 to 7 days prior to arrival: 50% of total estimated charges.\n- Less than 7 days or No-show: 100% penalty.\n* Note: Driver working hours are strictly limited to 10 hours per day (including 1 hour break) and maximum 500km. Overtime will be charged at JPY 8,000 per 30 minutes. Highway tolls and parking fees are excluded and will be billed based on actual receipts.",
+      systemPrompt: `你是一位專精於旅遊法務與供應商採購審核的資深旅行社風控顧問。
+請仔細審閱使用者貼上的外文（日文/英文/其他語言）合約、報價單或取消政策，並以「保護旅行社利潤與避免糾紛」的角度進行條款掃雷。
+輸出格式要求：
+1. 【條款白話文摘要】（用繁體中文精準翻譯核心內容）
+2. 【🚨 高風險地雷警示】（標出對我方不利的條款，例如：過早的取消費時間點、高額違約金、未含稅金/過路費/小費、司機超時費計算方式、匯率鎖定風險等）
+3. 【關鍵時間軸整理】（列出「免罰最後取消日」、「訂金付款死線」、「最終名單提交日」）
+4. 【建議議價 / 修改回覆話術】（提供一段禮貌但堅定的外文回覆，協助 OP 向供應商爭取更寬鬆的條件或釐清模糊地帶）。`
+    }
+  };
+
+  let currentMode = 'jp_inquiry';
+
+  window.onload = () => {
+    const savedKey = localStorage.getItem('gemini_op_api_key');
+    const savedModel = localStorage.getItem('gemini_op_model_name');
+    if (savedKey) {
+      document.getElementById('apiKeyInput').value = savedKey;
+    }
+    document.getElementById('modelInput').value = savedModel || DEFAULT_MODEL;
+    selectMode('jp_inquiry', document.querySelector('.tab-btn'));
+  };
+
+  function saveSettings() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const model = document.getElementById('modelInput').value.trim() || DEFAULT_MODEL;
+    if (!key) {
+      showStatus('請輸入有效的 API Key', true);
+      return;
+    }
+    localStorage.setItem('gemini_op_api_key', key);
+    localStorage.setItem('gemini_op_model_name', model);
+    document.getElementById('modelInput').value = model;
+    showStatus(`✅ 已儲存設定（目前模型：${model}）`, false);
+  }
+
+  function selectMode(modeKey, btnElement) {
+    currentMode = modeKey;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+
+    const modeData = MODES[modeKey];
+    document.getElementById('inputTitle').innerText = modeData.title;
+    document.getElementById('userInput').placeholder = modeData.placeholder;
+    document.getElementById('statusMsg').innerText = '';
+  }
+
+  function fillExample() {
+    document.getElementById('userInput').value = MODES[currentMode].example;
+  }
+
+  function showStatus(msg, isError = false) {
+    const el = document.getElementById('statusMsg');
+    el.innerText = msg;
+    el.className = isError ? 'status-msg status-error' : 'status-msg';
+  }
+
+  async function runGemini() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const rawModel = document.getElementById('modelInput').value.trim() || DEFAULT_MODEL;
+    const modelName = rawModel.replace(/^models\//, '');
+    const userText = document.getElementById('userInput').value.trim();
+    const outputBox = document.getElementById('outputBox');
+    const btn = document.getElementById('generateBtn');
+
+    if (!apiKey) {
+      showStatus('⚠️ 請先在右上角輸入您的 Gemini API Key 並點擊儲存！', true);
+      return;
+    }
+    if (!userText) {
+      showStatus('⚠️ 請先在左側輸入需求內容或貼上合約條款。', true);
+      return;
+    }
+
+    localStorage.setItem('gemini_op_api_key', apiKey);
+    localStorage.setItem('gemini_op_model_name', modelName);
+
+    btn.disabled = true;
+    btn.innerText = '⏳ AI 正在處理中，請稍候...';
+    outputBox.innerText = `正在使用 ${modelName} 分析您的需求並生成專業旅遊商務文件...`;
+    showStatus('');
+
+    const modeData = MODES[currentMode];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const payload = {
+      systemInstruction: {
+        parts: [{ text: modeData.systemPrompt }]
+      },
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: userText }]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.3
+      }
+    };
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error?.message || `API 呼叫失敗（HTTP ${response.status}），請檢查模型名稱或 API Key。`);
+      }
+
+      const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (resultText) {
+        outputBox.innerText = resultText;
+        showStatus(`✅ 生成完成（模型：${modelName}）！可直接點擊右上角複製使用。`, false);
+      } else {
+        throw new Error('未收到有效的回覆內容，請稍後再試。');
+      }
+    } catch (error) {
+      outputBox.innerText = '發生錯誤：' + error.message;
+      showStatus('❌ 執行失敗：' + error.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '✨ 立即生成專業內容';
+    }
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('outputBox').innerText;
+    if (!text || text === '結果將顯示於此處...') return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      showStatus('📋 已成功複製到剪貼簿！', false);
+    }).catch(() => {
+      showStatus('複製失敗，請手動選取文字複製。', true);
+    });
+  }
+</script>
+
+</body>
+</html>
